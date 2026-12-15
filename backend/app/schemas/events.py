@@ -1,7 +1,7 @@
 """Request/response models for events."""
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
 
 from app.models import Category
 from app.schemas.common import Money, UtcDatetime
@@ -15,6 +15,12 @@ def _strip(value: str) -> str:
     value = value.strip()
     if not value:
         raise ValueError("must not be blank")
+    return value
+
+
+def _ensure_future(value: datetime) -> datetime:
+    if value <= datetime.now(timezone.utc):
+        raise ValueError("Event date and time must be in the future")
     return value
 
 
@@ -41,9 +47,55 @@ class EventCreate(BaseModel):
     @field_validator("starts_at")
     @classmethod
     def must_be_in_future(cls, value: datetime) -> datetime:
-        if value <= datetime.now(timezone.utc):
-            raise ValueError("Event date and time must be in the future")
-        return value
+        return _ensure_future(value)
+
+
+class EventUpdate(BaseModel):
+    """Partial update: send only the fields that change.
+
+    Seat counts are deliberately not editable here; use add-seats so that
+    seats already sold can never be overwritten by mistake.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    event_code: str | None = Field(default=None, min_length=1, max_length=30)
+    name: str | None = Field(default=None, min_length=1, max_length=150)
+    venue: str | None = Field(default=None, min_length=1, max_length=150)
+    category: Category | None = None
+    description: str | None = Field(default=None, max_length=2000)
+    starts_at: UtcDatetime | None = None
+    ticket_price: Money | None = None
+
+    @field_validator("event_code")
+    @classmethod
+    def normalise_code(cls, value: str | None) -> str | None:
+        return None if value is None else _strip(_normalise_code(value))
+
+    @field_validator("name", "venue")
+    @classmethod
+    def strip_text(cls, value: str | None) -> str | None:
+        return None if value is None else _strip(value)
+
+    @field_validator("starts_at")
+    @classmethod
+    def must_be_in_future(cls, value: datetime | None) -> datetime | None:
+        return None if value is None else _ensure_future(value)
+
+    @model_validator(mode="after")
+    def at_least_one_field(self):
+        if not self.model_fields_set:
+            raise ValueError("Provide at least one field to update")
+        return self
+
+    def changes(self) -> dict:
+        """Only the fields the client actually sent."""
+        return self.model_dump(exclude_unset=True)
+
+
+class AddSeatsRequest(BaseModel):
+    # StrictInt: rejects 2.5, "10" and true instead of silently coercing them.
+    seats: StrictInt = Field(ge=1)
 
 
 class EventOut(BaseModel):
