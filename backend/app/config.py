@@ -1,11 +1,17 @@
-"""Application settings, read from environment variables (or a .env file)."""
+"""Application settings, read from environment variables (or backend/.env)."""
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Paths are anchored to the backend folder so the app behaves the same
+    # whichever directory it is started from.
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
-    database_url: str = "sqlite:///./tickets.db"
+    database_url: str = f"sqlite:///{(BACKEND_DIR / 'tickets.db').as_posix()}"
     jwt_secret: str = "dev-only-secret-change-me-in-production-please"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 120
