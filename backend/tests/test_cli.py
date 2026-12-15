@@ -34,3 +34,18 @@ def test_promoted_admin_can_log_in_and_is_reported_as_admin(app, client):
     response = client.post("/api/auth/login", json={"email": "root@example.com", "password": "admin-pass-1"})
 
     assert response.json()["user"]["role"] == "admin"
+
+
+def test_seed_demo_adds_upcoming_events_once(app, client):
+    from app.cli import seed_demo_events
+
+    added_first = seed_demo_events(app.state.session_factory)
+    added_again = seed_demo_events(app.state.session_factory)
+
+    create_admin(app.state.session_factory, "Root", "root@example.com", "admin-pass-1")
+    token = client.post("/api/auth/login", json={"email": "root@example.com", "password": "admin-pass-1"}).json()
+    events = client.get("/api/events", headers={"Authorization": f"Bearer {token['access_token']}"}).json()
+    assert added_first >= 6
+    assert added_again == 0
+    assert len(events) == added_first
+    assert {e["category"] for e in events} >= {"concert", "conference", "sports", "theatre"}
