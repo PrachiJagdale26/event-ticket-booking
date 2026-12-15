@@ -61,3 +61,16 @@ def insert_event(app, **overrides):
         db.commit()
         db.refresh(event)
         return event
+
+
+def seats_left(client, headers, event_id) -> int:
+    return client.get(f"/api/events/{event_id}", headers=headers).json()["seats_available"]
+
+
+def move_event_to_past(app, event_id: int) -> None:
+    """Simulate time passing: the event has now started."""
+    from app.models import Event
+
+    with app.state.session_factory() as db:
+        db.get(Event, event_id).starts_at = in_days(-0.01)
+        db.commit()
