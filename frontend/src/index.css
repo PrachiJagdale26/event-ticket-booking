@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/*
+ * Turnstile design tokens.
+ * Cool slate "paper" behind white tickets, navy ink, and one marigold
+ * accent used for focus and the perforation. Each category has its own
+ * stub colour so the grid can be scanned by type.
+ */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #e6ebf2;
+  --color-ticket: #ffffff;
+  --color-ink: #1b2340;
+  --color-ink-soft: #3a4466;
+  --color-muted: #5d6784;
+  --color-line: #c9d1df;
+  --color-marigold: #f4c542;
+  --color-danger: #b3263f;
+  --color-success: #0d7a55;
+
+  --color-concert: #d63c62;
+  --color-conference: #2b62d9;
+  --color-sports: #0c8a5e;
+  --color-theatre: #7348cc;
+  --color-other: #c26f1a;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-marigold);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* The tear line between ticket body and stub, with punched notches. */
+  .perforation {
+    position: relative;
+    border-left: 2px dashed var(--color-line);
+  }
+  .perforation::before,
+  .perforation::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: var(--color-paper);
+  }
+  .perforation::before { top: -11px; }
+  .perforation::after { bottom: -11px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    font-weight: 600;
+    transition: background-color 120ms, color 120ms, transform 120ms;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { cursor: not-allowed; }
+  .btn-primary { background: var(--color-ink); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-ink-soft); }
+  .btn-primary:disabled { background: var(--color-line); color: var(--color-muted); }
+  .btn-quiet { color: var(--color-ink); }
+  .btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+  .btn-danger { color: var(--color-danger); }
+  .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+
+  .field-label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.35rem; }
+  .field-input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1.5px solid var(--color-line);
+    background: white;
+    padding: 0.55rem 0.75rem;
+    color: var(--color-ink);
+  }
+  .field-input:focus { border-color: var(--color-ink); outline: none; box-shadow: 0 0 0 3px var(--color-marigold); }
+}
