@@ -2,7 +2,9 @@
 import enum
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Enum, String, TypeDecorator
+from decimal import Decimal
+
+from sqlalchemy import CheckConstraint, DateTime, Enum, Numeric, String, Text, TypeDecorator
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -35,6 +37,11 @@ class UTCDateTime(TypeDecorator):
         return value.replace(tzinfo=timezone.utc)
 
 
+def _enum_column(enum_class):
+    """Store enums by their string value (portable across databases)."""
+    return Enum(enum_class, values_callable=lambda members: [m.value for m in members], native_enum=False)
+
+
 class Role(str, enum.Enum):
     USER = "user"
     ADMIN = "admin"
@@ -47,8 +54,29 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[Role] = mapped_column(
-        Enum(Role, values_callable=lambda roles: [r.value for r in roles], native_enum=False),
-        default=Role.USER,
-    )
+    role: Mapped[Role] = mapped_column(_enum_column(Role), default=Role.USER)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
+
+
+class Category(str, enum.Enum):
+    CONCERT = "concert"
+    CONFERENCE = "conference"
+    SPORTS = "sports"
+    THEATRE = "theatre"
+    OTHER = "other"
+
+
+class Event(Base):
+    __tablename__ = "events"
+    __table_args__ = (CheckConstraint("seats_available >= 0", name="ck_events_seats_non_negative"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(150))
+    venue: Mapped[str] = mapped_column(String(150))
+    category: Mapped[Category] = mapped_column(_enum_column(Category))
+    description: Mapped[str | None] = mapped_column(Text, default=None)
+    starts_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    ticket_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    seats_available: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
