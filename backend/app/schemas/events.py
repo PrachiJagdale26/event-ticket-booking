@@ -83,9 +83,14 @@ class EventUpdate(BaseModel):
         return None if value is None else _ensure_future(value)
 
     @model_validator(mode="after")
-    def at_least_one_field(self):
+    def check_sent_fields(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one field to update")
+        cleared = sorted(
+            field for field in self.model_fields_set - {"description"} if getattr(self, field) is None
+        )
+        if cleared:
+            raise ValueError(f"These fields cannot be empty: {', '.join(cleared)}")
         return self
 
     def changes(self) -> dict:
