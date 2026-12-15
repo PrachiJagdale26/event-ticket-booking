@@ -29,3 +29,20 @@ def app(settings):
 def client(app):
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def user_headers(app, client):
+    from tests.helpers import create_user, login_headers
+
+    create_user(app, email="user@example.com")
+    return login_headers(client, "user@example.com")
+
+
+@pytest.fixture
+def admin_headers(app, client):
+    from app.models import Role
+    from tests.helpers import create_user, login_headers
+
+    create_user(app, email="admin@example.com", role=Role.ADMIN, name="Admin")
+    return login_headers(client, "admin@example.com")
