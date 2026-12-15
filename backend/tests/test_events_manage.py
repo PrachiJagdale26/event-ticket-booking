@@ -69,6 +69,21 @@ class TestUpdateEvent:
 
         assert response.status_code == 422
 
+    def test_rejects_null_for_required_fields(self, client, admin_headers):
+        event = create_event(client, admin_headers)
+
+        for field in ("event_code", "name", "venue", "category", "starts_at", "ticket_price"):
+            response = client.put(f"/api/events/{event['id']}", json={field: None}, headers=admin_headers)
+            assert response.status_code == 422, field
+
+    def test_description_can_be_cleared(self, client, admin_headers):
+        event = create_event(client, admin_headers, description="Bring earplugs")
+
+        response = client.put(f"/api/events/{event['id']}", json={"description": None}, headers=admin_headers)
+
+        assert response.status_code == 200
+        assert response.json()["description"] is None
+
     def test_rejects_empty_update(self, client, admin_headers):
         event = create_event(client, admin_headers)
 
