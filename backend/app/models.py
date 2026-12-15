@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, Numeric, String, Text, TypeDecorator
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String, Text, TypeDecorator
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -80,3 +80,35 @@ class Event(Base):
     ticket_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     seats_available: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
+
+    bookings: Mapped[list["Booking"]] = relationship(back_populates="event", cascade="all, delete-orphan")
+
+    def has_started(self, now: datetime | None = None) -> bool:
+        return self.starts_at <= (now or utc_now())
+
+
+class BookingStatus(str, enum.Enum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (CheckConstraint("tickets >= 1", name="ck_bookings_tickets_positive"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
+    tickets: Mapped[int]
+    # Price per ticket when booked; later price changes do not affect this booking.
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    status: Mapped[BookingStatus] = mapped_column(_enum_column(BookingStatus), default=BookingStatus.CONFIRMED)
+    booked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
+    cancelled_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+
+    event: Mapped[Event] = relationship(back_populates="bookings", lazy="joined")
+
+    @property
+    def can_cancel(self) -> bool:
+        return self.status == BookingStatus.CONFIRMED and not self.event.has_started()

@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.errors import BusinessRuleError, ConflictError, NotFoundError
-from app.models import Event
+from app.models import Booking, BookingStatus, Event
 from app.schemas.events import EventSearchFilters
 
 
@@ -44,6 +44,11 @@ class EventService:
 
     def delete(self, event_id: int) -> None:
         event = self.get(event_id)
+        has_confirmed = self.db.scalar(
+            select(Booking.id).where(Booking.event_id == event_id, Booking.status == BookingStatus.CONFIRMED).limit(1)
+        )
+        if has_confirmed is not None:
+            raise ConflictError("Cannot delete an event that has confirmed bookings")
         self.db.delete(event)
         self.db.commit()
 
