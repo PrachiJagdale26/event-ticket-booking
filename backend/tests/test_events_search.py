@@ -87,3 +87,8 @@ def test_rejects_inverted_date_range(client, user_headers):
 def test_rejects_unknown_category_and_bad_values(client, user_headers):
     for params in ({"category": "circus"}, {"min_price": -1}, {"date_from": "not-a-date"}):
         assert client.get("/api/events/search", params=params, headers=user_headers).status_code == 422, params
+
+
+def test_like_wildcards_in_input_are_matched_literally(client, user_headers, catalogue):
+    assert search(client, user_headers, name="%") == []
+    assert search(client, user_headers, name="_") == []

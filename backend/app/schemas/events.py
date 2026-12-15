@@ -1,5 +1,7 @@
 """Request/response models for events."""
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
 
@@ -115,3 +117,16 @@ class EventOut(BaseModel):
     starts_at: UtcDatetime
     ticket_price: Money
     seats_available: int
+
+
+@dataclass(frozen=True)
+class EventSearchFilters:
+    """Optional search criteria; every criterion that is set must match."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: Category | None = None
+    date_from: date | None = None
+    date_to: date | None = None
+    min_price: Decimal | None = None
+    max_price: Decimal | None = None

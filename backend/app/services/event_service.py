@@ -1,12 +1,13 @@
 """Use cases for managing and browsing events."""
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import ConflictError, NotFoundError
+from app.errors import BusinessRuleError, ConflictError, NotFoundError
 from app.models import Event
+from app.schemas.events import EventSearchFilters
 
 
 def duplicate_code_message(code: str) -> str:
@@ -60,6 +61,35 @@ class EventService:
         query = select(Event).where(Event.starts_at > datetime.now(timezone.utc)).order_by(Event.starts_at)
         return list(self.db.scalars(query))
 
+    def search(self, filters: EventSearchFilters) -> list[Event]:
+        self._validate_ranges(filters)
+        query = select(Event).where(Event.starts_at > datetime.now(timezone.utc))
+
+        if filters.name:
+            query = query.where(Event.name.ilike(_contains(filters.name), escape="\\"))
+        if filters.venue:
+            query = query.where(Event.venue.ilike(_contains(filters.venue), escape="\\"))
+        if filters.category:
+            query = query.where(Event.category == filters.category)
+        if filters.date_from:
+            query = query.where(Event.starts_at >= _start_of_day(filters.date_from))
+        if filters.date_to:
+            # Inclusive: everything before midnight at the end of date_to.
+            query = query.where(Event.starts_at < _start_of_day(filters.date_to) + timedelta(days=1))
+        if filters.min_price is not None:
+            query = query.where(Event.ticket_price >= filters.min_price)
+        if filters.max_price is not None:
+            query = query.where(Event.ticket_price <= filters.max_price)
+
+        return list(self.db.scalars(query.order_by(Event.starts_at)))
+
+    @staticmethod
+    def _validate_ranges(filters: EventSearchFilters) -> None:
+        if filters.min_price is not None and filters.max_price is not None and filters.min_price > filters.max_price:
+            raise BusinessRuleError("min_price cannot be greater than max_price")
+        if filters.date_from and filters.date_to and filters.date_from > filters.date_to:
+            raise BusinessRuleError("date_from cannot be after date_to")
+
     def _ensure_code_is_free(self, code: str, ignore_event_id: int | None = None) -> None:
         query = select(Event.id).where(Event.event_code == code)
         if ignore_event_id is not None:
@@ -75,3 +105,14 @@ class EventService:
         except IntegrityError:
             self.db.rollback()
             raise ConflictError(duplicate_code_message(code))
+
+
+def _contains(text: str) -> str:
+    """LIKE pattern for a substring match, with LIKE wildcards in the input escaped."""
+    escaped = text.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+def _start_of_day(day) -> datetime:
+    """Dates in search filters are calendar days in UTC."""
+    return datetime.combine(day, time.min, tzinfo=timezone.utc)
