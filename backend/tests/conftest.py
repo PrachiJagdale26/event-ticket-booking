@@ -11,6 +11,12 @@ from app.config import Settings
 from app.main import create_app
 
 
+@pytest.fixture(autouse=True)
+def fast_password_hashing(monkeypatch):
+    """Minimum bcrypt cost in tests; production keeps the default of 12."""
+    monkeypatch.setattr("app.security.BCRYPT_ROUNDS", 4)
+
+
 @pytest.fixture
 def settings(tmp_path):
     return Settings(
