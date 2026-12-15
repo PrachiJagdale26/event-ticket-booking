@@ -1,0 +1,49 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: event-ticket-booking\backend
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, cov-7.1.0
+collected 99 items
+
+tests\test_auth.py ...........                                           [ 11%]
+tests\test_bookings_book.py .................                            [ 28%]
+tests\test_bookings_concurrency.py .                                     [ 29%]
+tests\test_bookings_manage.py .............                              [ 42%]
+tests\test_cli.py ....                                                   [ 46%]
+tests\test_current_user.py ......                                        [ 52%]
+tests\test_events_create_list.py ..............                          [ 66%]
+tests\test_events_manage.py ...................                          [ 85%]
+tests\test_events_search.py .............                                [ 98%]
+tests\test_health.py .                                                   [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.5-final-0 _______________
+
+Name                              Stmts   Miss  Cover   Missing
+---------------------------------------------------------------
+app\__init__.py                       0      0   100%
+app\cli.py                           52     17    67%   70-72, 76-91, 95
+app\config.py                        13      0   100%
+app\database.py                      23      0   100%
+app\deps.py                          20      0   100%
+app\errors.py                        31      0   100%
+app\main.py                          23      0   100%
+app\models.py                        75      1    99%   31
+app\routers\__init__.py               0      0   100%
+app\routers\auth.py                  20      0   100%
+app\routers\bookings.py              17      0   100%
+app\routers\events.py                33      0   100%
+app\schemas\__init__.py               0      0   100%
+app\schemas\auth.py                  34      0   100%
+app\schemas\bookings.py              24      0   100%
+app\schemas\common.py                 8      0   100%
+app\schemas\events.py                91      1    99%   19
+app\security.py                      19      0   100%
+app\services\__init__.py              0      0   100%
+app\services\auth_service.py         30      3    90%   26-28
+app\services\booking_service.py      53      3    94%   77-78, 94
+app\services\event_service.py        90      3    97%   110-112
+---------------------------------------------------------------
+TOTAL                               656     28    96%
+============================= 99 passed in 10.04s =============================

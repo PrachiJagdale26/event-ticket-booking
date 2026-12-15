@@ -1,0 +1,89 @@
+
+ RUN  v3.2.7 event-ticket-booking/frontend
+      Coverage enabled with v8
+
+ ✓ src/api/client.test.ts > apiRequest > sends JSON and the stored bearer token 13ms
+ ✓ src/api/client.test.ts > apiRequest > omits the Authorization header when logged out 1ms
+ ✓ src/api/client.test.ts > apiRequest > throws an ApiError carrying the server's detail message 2ms
+ ✓ src/api/client.test.ts > apiRequest > returns undefined for 204 No Content 1ms
+ ✓ src/api/client.test.ts > apiRequest > calls the unauthorized handler on 401 when a token was sent 1ms
+ ✓ src/api/client.test.ts > apiRequest > reports network failures as a readable error 1ms
+ ✓ src/lib/availability.test.ts > bookingAvailability > is bookable when seats remain and the event is in the future 3ms
+ ✓ src/lib/availability.test.ts > bookingAvailability > is sold out when no seats remain 0ms
+ ✓ src/lib/availability.test.ts > bookingAvailability > is closed once the event has started, even with seats left 0ms
+ ✓ src/lib/availability.test.ts > bookingAvailability > treats the exact start time as started 1ms
+ ✓ src/lib/format.test.ts > formatPrice > formats rupees with two decimals 4ms
+ ✓ src/lib/format.test.ts > seatsLeftLabel > describes remaining seats in plain words 1ms
+ ✓ src/components/RouteGuards.test.tsx > route guards > sends logged-out visitors to the login page 72ms
+ ✓ src/components/RouteGuards.test.tsx > route guards > shows protected content to a logged-in user 15ms
+ ✓ src/components/RouteGuards.test.tsx > route guards > keeps non-admins out of admin pages 27ms
+ ✓ src/components/RouteGuards.test.tsx > route guards > lets admins in 7ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > starts with one ticket and shows the total 77ms
+ ✓ src/components/TicketStub.test.tsx > TicketStub > shows the event's details 165ms
+ ✓ src/components/TicketStub.test.tsx > TicketStub > calls onBook with the event when Book is pressed 98ms
+ ✓ src/components/TicketStub.test.tsx > TicketStub > disables booking when sold out 16ms
+ ✓ src/components/TicketStub.test.tsx > TicketStub > disables booking once the event has started 14ms
+ ✓ src/pages/MyBookingsPage.test.tsx > MyBookingsPage > lists bookings with their totals and status 191ms
+ ✓ src/pages/MyBookingsPage.test.tsx > MyBookingsPage > only offers Cancel on bookings that can still be cancelled 41ms
+ ✓ src/pages/EventsPage.test.tsx > EventsPage > shows all upcoming events 194ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > steps the count up to the seats available and no further 275ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > does not go below one ticket 28ms
+ ✓ src/pages/MyBookingsPage.test.tsx > MyBookingsPage > cancels after confirmation and shows the booking as cancelled 172ms
+ ✓ src/pages/MyBookingsPage.test.tsx > MyBookingsPage > invites the user to browse when there are no bookings 19ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > explains and blocks counts that are out of range 102ms
+ ✓ src/pages/AdminEventsPage.test.tsx > AdminEventsPage > adds seats to an event 383ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > confirms with the chosen number of tickets 122ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > shows the server's message when booking fails 60ms
+ ✓ src/pages/AdminEventsPage.test.tsx > AdminEventsPage > deletes an event after confirmation and reports refusals 135ms
+ ✓ src/components/BookingDialog.test.tsx > BookingDialog > closes from the Cancel button 53ms
+ ✓ src/pages/LoginPage.test.tsx > LoginPage > logs in, stores the token and goes to the events page 785ms
+ ✓ src/pages/EventsPage.test.tsx > EventsPage > searches with the chosen filters 518ms
+ ✓ src/pages/EventsPage.test.tsx > EventsPage > books tickets and refreshes the list 161ms
+ ✓ src/pages/LoginPage.test.tsx > LoginPage > shows why login failed 535ms
+ ✓ src/components/EventForm.test.tsx > EventForm > submits a new event with an ISO date and numeric values 1311ms
+ ✓ src/components/EventForm.test.tsx > EventForm > explains missing fields instead of submitting 61ms
+ ✓ src/components/EventForm.test.tsx > EventForm > edits an existing event without a seats field 319ms
+ ✓ src/pages/EventsPage.test.tsx > EventsPage > offers to clear filters when nothing matches 795ms
+ ✓ src/components/EventForm.test.tsx > EventForm > shows the server's error, e.g. a duplicate code 1144ms
+
+ Test Files  11 passed (11)
+      Tests  43 passed (43)
+   Start at  10:39:10
+   Duration  6.11s (transform 1.04s, setup 5.45s, collect 3.43s, tests 7.95s, environment 17.42s, prepare 2.50s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   83.66 |    85.25 |   71.13 |   83.66 |                   
+ src               |       0 |       50 |      50 |       0 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-27              
+  vite-env.d.ts    |       0 |        0 |       0 |       0 |                   
+ src/api           |   83.33 |    94.44 |   26.31 |   83.33 |                   
+  client.ts        |     100 |    94.44 |   83.33 |     100 | 56                
+  endpoints.ts     |   55.55 |      100 |       0 |   55.55 | ...15,17,24,27,30 
+  types.ts         |     100 |      100 |     100 |     100 |                   
+ src/auth          |   88.63 |     92.3 |     100 |   88.63 |                   
+  AuthContext.tsx  |   88.63 |     92.3 |     100 |   88.63 | 23-24,50-52       
+ src/components    |   88.67 |    89.62 |   90.62 |   88.67 |                   
+  AuthCard.tsx     |     100 |      100 |     100 |     100 |                   
+  ...ingDialog.tsx |     100 |    89.28 |   85.71 |     100 | 17,45,50          
+  EventForm.tsx    |     100 |    96.29 |     100 |     100 | 38,81             
+  FilterBar.tsx    |   74.28 |     87.5 |   83.33 |   74.28 | 68-85             
+  Layout.tsx       |       0 |        0 |       0 |       0 | 1-40              
+  Modal.tsx        |     100 |     62.5 |     100 |     100 | 21,33-40          
+  RouteGuards.tsx  |     100 |       90 |     100 |     100 | 21                
+  TicketStub.tsx   |     100 |     87.5 |     100 |     100 | 32                
+  Toast.tsx        |     100 |    83.33 |     100 |     100 | 25                
+ src/lib           |     100 |      100 |     100 |     100 |                   
+  availability.ts  |     100 |      100 |     100 |     100 |                   
+  categories.ts    |     100 |      100 |     100 |     100 |                   
+  format.ts        |     100 |      100 |     100 |     100 |                   
+  useDebounced.ts  |     100 |      100 |     100 |     100 |                   
+ src/pages         |   79.77 |    76.42 |   70.58 |   79.77 |                   
+  ...ventsPage.tsx |   84.41 |    71.79 |   68.75 |   84.41 | ...56-158,161-163 
+  EventsPage.tsx   |   91.17 |    82.75 |   66.66 |   91.17 | 30-31,57-60       
+  LoginPage.tsx    |     100 |    69.23 |     100 |     100 | 22-23,25          
+  ...kingsPage.tsx |   99.13 |    80.48 |   71.42 |   99.13 | 82                
+  RegisterPage.tsx |       0 |        0 |       0 |       0 | 1-64              
+-------------------|---------|----------|---------|---------|-------------------
