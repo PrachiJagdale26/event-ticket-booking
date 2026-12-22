@@ -9,6 +9,7 @@ A full-stack ticket booking app built test-first for the Incubyte TDD kata. Peop
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Running it locally](#running-it-locally)
+- [Deployment](#deployment)
 - [API reference](#api-reference)
 - [Business rules and design decisions](#business-rules-and-design-decisions)
 - [Tests and test report](#tests-and-test-report)
@@ -92,6 +93,26 @@ Log in with the admin account created above, or register a normal user from the 
 | `JWT_EXPIRE_MINUTES` | `120` | Token lifetime |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated browser origins allowed to call the API |
 | `VITE_API_URL` (frontend) | empty (same origin) | Base URL of the API |
+
+## Deployment
+
+The app deploys as one Docker service: the image builds the React app, and FastAPI serves both the API and the UI from the same address, so no CORS setup is needed.
+
+**Render + Neon (free, no card):**
+
+1. Create a free Postgres project on [Neon](https://neon.tech) and copy its connection string (`postgresql://…?sslmode=require`).
+2. On [Render](https://render.com), choose **New → Blueprint** and pick this repository. Render reads [`render.yaml`](render.yaml).
+3. Fill in the values it asks for: `DATABASE_URL` (the Neon string), `ADMIN_EMAIL` and `ADMIN_PASSWORD` (the first admin, created on startup). `JWT_SECRET` is generated for you and `SEED_DEMO=true` adds the sample events.
+
+Tables are created on first start. The free Render service sleeps after 15 idle minutes, so the first request after that takes up to a minute.
+
+`railway.json` covers the same image on Railway, and any host that runs a Dockerfile and sets `PORT` will work.
+
+| Extra variable | Purpose |
+|---|---|
+| `FRONTEND_DIST` | Folder of the built UI. Set inside the image. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Create or promote this admin on startup |
+| `SEED_DEMO` | `true` adds the sample events, skipping any that already exist |
 
 ## API reference
 
