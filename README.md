@@ -2,6 +2,8 @@
 
 A full-stack ticket booking app built test-first for the Incubyte TDD kata. People sign up, browse upcoming events, filter them by name, venue, category, date and price, and book tickets. Afterwards they can review or cancel their bookings. Admins create, edit and delete events and add seats.
 
+**Live demo:** https://turnstile-tickets.onrender.com (free Render instance, so the first visit after a quiet spell can take up to a minute to wake up).
+
 ![Events dashboard](docs/screenshots/02-events.jpg)
 
 ## Contents
