@@ -238,4 +238,4 @@ prompts/               raw AI chat history (see My AI Usage)
 ```
 
 
-> **TODO (Prachi):** write this part in your own words before submitting. For example: what you checked or changed yourself, where the AI's first answer was wrong or needed steering, what you learned (e.g. atomic UPDATEs for concurrency), and how AI changed your speed and the way you worked.
+
