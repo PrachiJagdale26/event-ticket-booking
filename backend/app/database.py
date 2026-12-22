@@ -12,11 +12,18 @@ class Base(DeclarativeBase):
 
 
 def build_engine(database_url: str) -> Engine:
-    """Create an engine; SQLite gets foreign keys switched on."""
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    engine = create_engine(database_url, connect_args=connect_args)
+    """Create an engine; SQLite gets foreign keys switched on.
 
-    if database_url.startswith("sqlite"):
+    Server databases pre-ping pooled connections, because hosted Postgres
+    (Neon, for one) suspends when idle and drops connections the pool still holds.
+    """
+    is_sqlite = database_url.startswith("sqlite")
+    if is_sqlite:
+        engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    else:
+        engine = create_engine(database_url, pool_pre_ping=True)
+
+    if is_sqlite:
         @event.listens_for(engine, "connect")
         def _enable_sqlite_foreign_keys(dbapi_connection, _record):
             cursor = dbapi_connection.cursor()
