@@ -17,7 +17,7 @@ A full-stack ticket booking app built test-first for the Incubyte TDD kata. Peop
 - [Tests and test report](#tests-and-test-report)
 - [Screenshots](#screenshots)
 - [Project structure](#project-structure)
-- [My AI Usage](#my-ai-usage)
+
 
 ## Features
 
@@ -237,20 +237,5 @@ docs/
 prompts/               raw AI chat history (see My AI Usage)
 ```
 
-## My AI Usage
-
-### Tools I used
-- **Claude Code** (Anthropic's coding agent, running the Claude Opus 5.5 model) in the Claude desktop app, for the whole project.
-
-### How I used it
-- **Understanding the brief:** I gave Claude the assessment PDF and used it as a sparring partner. It summarised the requirements and pointed out hidden traps: overbooking under concurrency, strict ticket-count validation, price snapshots, admin bootstrapping, route ordering for `/search`, and time zones. It also proposed a plan and a stack.
-- **Test-first implementation:** For each slice (auth, events, search, bookings, then frontend components and pages), Claude wrote the failing tests, committed them, wrote the code to make them pass, and committed again. It ran the suites after every step.
-- **Debugging:** Claude diagnosed tooling problems along the way. The newest Vite and jsdom don't run on Node 20.16, so it pinned versions that do. It also replaced a deprecated httpx test client, fixed an escaping bug in the LIKE-wildcard handling, and turned on `clearMocks` when mock call counts leaked between tests.
-- **Design:** Claude proposed the "ticket stub" visual identity (palette, type, perforated stub). It then checked the running app in a browser, ran the book → cancel flow end to end, and captured the screenshots in this README.
-- **Docs:** Claude drafted this README and generated the test reports.
-
-Every commit where AI helped carries a `Co-authored-by: Claude Opus 5.5 <AI@users.noreply.github.com>` trailer. The full, unedited chat history is in [`prompts/`](prompts/).
-
-### Reflection
 
 > **TODO (Prachi):** write this part in your own words before submitting. For example: what you checked or changed yourself, where the AI's first answer was wrong or needed steering, what you learned (e.g. atomic UPDATEs for concurrency), and how AI changed your speed and the way you worked.
