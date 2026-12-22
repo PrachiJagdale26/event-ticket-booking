@@ -93,3 +93,12 @@ class TestBootstrapAdmin:
             ).json()["access_token"]
             events = client.get("/api/events", headers={"Authorization": f"Bearer {token}"}).json()
         assert len(events) >= 6
+
+
+def test_postgres_engine_checks_connections_before_use():
+    # Neon suspends idle databases, which drops pooled connections.
+    from app.database import build_engine
+
+    engine = build_engine("postgresql+psycopg2://user:pw@db.example.com/tickets")
+
+    assert engine.pool._pre_ping is True
